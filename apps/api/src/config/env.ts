@@ -23,6 +23,10 @@ export const EnvSchema = z.object({
   // Server-side refusal fallback (Anthropic). "default" routes by refusal category.
   LLM_REFUSAL_FALLBACK: z.enum(["default", "off"]).default("default"),
 
+  // Where the web app is served; login redirects land here.
+  WEB_APP_URL: z.string().url().default("http://localhost:5173"),
+  // OIDC issuer; overridden only in tests (mock issuer).
+  GOOGLE_ISSUER_URL: z.string().url().default("https://accounts.google.com"),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   GOOGLE_REDIRECT_URI: z.string().optional(),
@@ -48,12 +52,31 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Invalid environment configuration: ${keys}`);
   }
   const env = parsed.data;
+  if (env.NODE_ENV === "production") {
+    const required = [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "GOOGLE_REDIRECT_URI",
+      "ALLOWED_GOOGLE_DOMAIN",
+    ] as const;
+    const missing = required.filter((k) => !env[k]);
+    if (missing.length) {
+      throw new Error(
+        `Invalid environment configuration: ${missing.join(", ")} required in production`,
+      );
+    }
+  }
   if (env.LLM_PROVIDER === "anthropic" && !env.LLM_API_KEY) {
     throw new Error(
       "Invalid environment configuration: LLM_API_KEY is required for LLM_PROVIDER=anthropic",
     );
   }
   return env;
+}
+
+/** Secure cookies everywhere except local development over http (§11). */
+export function secureCookies(env: Pick<Env, "NODE_ENV">): boolean {
+  return env.NODE_ENV !== "development";
 }
 
 /** Dev login is reachable only in development with DEV_LOGIN=true (§4.4). */

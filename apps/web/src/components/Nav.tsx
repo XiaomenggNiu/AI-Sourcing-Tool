@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
 export interface NavItem {
@@ -16,7 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/apply-preview", label: "Apply page preview" },
 ];
 
-export function Nav({ items = NAV_ITEMS }: { items?: NavItem[] }) {
+export function Nav({ items = NAV_ITEMS, account }: { items?: NavItem[]; account?: ReactNode }) {
   return (
     <nav className="antra-nav" aria-label="Main">
       <span className="antra-nav__brand">Antra Sourcing</span>
@@ -26,6 +27,7 @@ export function Nav({ items = NAV_ITEMS }: { items?: NavItem[] }) {
           {item.tag && <span className="antra-nav__tag">{item.tag}</span>}
         </NavLink>
       ))}
+      {account && <div className="antra-nav__account">{account}</div>}
     </nav>
   );
 }

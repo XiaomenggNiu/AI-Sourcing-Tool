@@ -6,5 +6,6 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
     // Integration tests share one test database; run files serially.
     fileParallelism: false,
+    globalSetup: ["./test/globalSetup.ts"],
   },
 });

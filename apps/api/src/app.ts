@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import swagger from "@fastify/swagger";
+import cookie from "@fastify/cookie";
 import {
   hasZodFastifySchemaValidationErrors,
   jsonSchemaTransform,
@@ -8,15 +9,26 @@ import {
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { ErrorCode, type ApiErrorBody } from "@ast/shared";
+import type { AuthProvider, DevLoginProvider } from "./auth";
+import type { Env } from "./config/env";
 import { AppError } from "./errors";
 import type { LLMClient } from "./llm";
+import type { Repositories } from "./repositories";
+import { authRoutes, devAuthRoutes } from "./routes/auth";
 import { healthRoutes } from "./routes/health";
+import { settingsRoutes } from "./routes/settings";
+import { userRoutes } from "./routes/users";
 
 export const API_PREFIX = "/api/v1";
 
 /** Dependencies are injected so tests can supply fakes (mock LLM, test DB). */
 export interface AppDeps {
+  env: Env;
   llm: LLMClient;
+  repos: Repositories;
+  auth: AuthProvider;
+  /** Only set when dev login is enabled (development + DEV_LOGIN=true). */
+  devLogin: DevLoginProvider | null;
   /** Returns true when the database answers. */
   dbPing: () => Promise<boolean>;
 }
@@ -43,6 +55,11 @@ export async function buildApp(
   });
 
   app.decorate("deps", deps);
+  app.decorate("auth", deps.auth);
+  app.decorate("devLogin", deps.devLogin);
+  app.decorateRequest("currentUser", null);
+
+  await app.register(cookie, { secret: deps.env.SESSION_SECRET });
 
   app.setErrorHandler((err, req, reply) => {
     if (hasZodFastifySchemaValidationErrors(err)) {
@@ -71,6 +88,10 @@ export async function buildApp(
   });
 
   await app.register(healthRoutes, { prefix: API_PREFIX });
+  await app.register(authRoutes, { prefix: API_PREFIX });
+  await app.register(devAuthRoutes, { prefix: API_PREFIX });
+  await app.register(userRoutes, { prefix: API_PREFIX });
+  await app.register(settingsRoutes, { prefix: API_PREFIX });
 
   app.get(`${API_PREFIX}/openapi.json`, { schema: { hide: true } }, async () => app.swagger());
 
@@ -84,5 +105,7 @@ export function errorBody(code: string, message: string, details?: unknown): Api
 declare module "fastify" {
   interface FastifyInstance {
     deps: AppDeps;
+    auth: AuthProvider;
+    devLogin: DevLoginProvider | null;
   }
 }

@@ -73,3 +73,11 @@ a {
   border-radius: var(--antra-radius-control);
   min-height: 16px;
 }
+
+.antra-login {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--antra-space-10) var(--antra-space-4);
+  display: grid;
+  gap: var(--antra-space-4);
+}

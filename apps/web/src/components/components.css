@@ -46,6 +46,12 @@
   padding: var(--antra-space-6);
   background: var(--antra-canvas);
 }
+.antra-panel > :first-child {
+  margin-top: 0;
+}
+.antra-panel > :last-child {
+  margin-bottom: 0;
+}
 .antra-panel__header {
   display: flex;
   align-items: baseline;
@@ -199,4 +205,10 @@ textarea.antra-field__control {
   font: 10px var(--antra-font-mono);
   color: var(--antra-mid);
   margin-left: var(--antra-space-1);
+}
+.antra-nav__account {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--antra-space-3);
 }

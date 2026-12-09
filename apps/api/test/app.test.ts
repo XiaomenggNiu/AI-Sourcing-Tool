@@ -2,26 +2,31 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ApiErrorBody } from "@ast/shared";
-import { API_PREFIX, buildApp } from "../src/app";
+import { API_PREFIX } from "../src/app";
 import { AppError } from "../src/errors";
-import { MockLLMClient } from "../src/llm";
+import { buildTestApp } from "./helpers/app";
+import { testEnv } from "./helpers/env";
+import { memoryRepos } from "./helpers/memoryRepos";
 
 let app: FastifyInstance;
 let dbUp = true;
 
 beforeAll(async () => {
-  app = await buildApp({ llm: new MockLLMClient(), dbPing: async () => dbUp });
-  // Test-only routes exercising the error handler.
-  app.get("/boom", async () => {
-    throw new Error("secret internal detail");
+  app = await buildTestApp(testEnv(), memoryRepos().repos, {
+    dbUp: () => dbUp,
+    // Test-only routes exercising the error handler.
+    beforeReady: (a) => {
+      a.get("/boom", async () => {
+        throw new Error("secret internal detail");
+      });
+      a.get("/app-error", async () => {
+        throw AppError.badRequest("FIELD_NOT_WRITABLE", "name is not writable", { field: "name" });
+      });
+      a.post("/validated", { schema: { body: z.object({ n: z.number() }) } }, async () => ({
+        ok: true,
+      }));
+    },
   });
-  app.get("/app-error", async () => {
-    throw AppError.badRequest("FIELD_NOT_WRITABLE", "name is not writable", { field: "name" });
-  });
-  app.post("/validated", { schema: { body: z.object({ n: z.number() }) } }, async () => ({
-    ok: true,
-  }));
-  await app.ready();
 });
 afterAll(() => app.close());
 

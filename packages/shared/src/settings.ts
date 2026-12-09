@@ -56,3 +56,7 @@ export const DEFAULT_SETTINGS: Settings = {
   inboxPollMinutes: 15,
   inboxProcessedLabel: "Sourcing/Processed",
 };
+
+/** PATCH /settings body: any subset of keys; unknown keys are rejected. */
+export const UpdateSettingsBody = SettingsSchema.partial().strict();
+export type UpdateSettingsBody = z.infer<typeof UpdateSettingsBody>;

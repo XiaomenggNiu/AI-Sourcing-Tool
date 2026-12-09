@@ -1,35 +1,19 @@
-import { execSync } from "node:child_process";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@prisma/client";
-import { createPrismaClient } from "../src/repositories";
+import { resetDb, testPrisma } from "./helpers/db";
 import { SEED_IDS, seed } from "../prisma/seedData";
-
-const url = process.env.TEST_DATABASE_URL;
 
 /**
  * Integration test against a real Postgres (§3: Vitest against a test Postgres).
- * Applies migrations to TEST_DATABASE_URL, empties it, then seeds twice.
+ * Migrations are applied in globalSetup; this file empties the DB, then seeds twice.
  */
-describe.skipIf(!url)("database schema + seed", () => {
+describe.skipIf(!process.env.TEST_DATABASE_URL)("database schema + seed", () => {
   let prisma: PrismaClient;
 
   beforeAll(async () => {
-    execSync("pnpm exec prisma migrate deploy", {
-      cwd: new URL("..", import.meta.url).pathname,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: "pipe",
-    });
-    prisma = createPrismaClient(url);
-    // Start from empty tables (keeps the migrations table).
-    const tables = await prisma.$queryRaw<{ tablename: string }[]>`
-      SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
-    if (tables.length) {
-      await prisma.$executeRawUnsafe(
-        `TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`,
-      );
-    }
-  }, 60_000);
-  afterAll(() => prisma?.$disconnect());
+    prisma = testPrisma();
+    await resetDb(prisma);
+  });
 
   it("seed is idempotent and matches §12", async () => {
     await seed(prisma);

@@ -27,3 +27,12 @@ export const ErrorCode = {
   LLM_ERROR: "LLM_ERROR",
 } as const;
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+
+/** Error codes added in Phase 1. */
+export const AuthErrorCode = {
+  CSRF_INVALID: "CSRF_INVALID",
+  EMAIL_DOMAIN_NOT_ALLOWED: "EMAIL_DOMAIN_NOT_ALLOWED",
+  USER_EXISTS: "USER_EXISTS",
+  CANNOT_MODIFY_SELF: "CANNOT_MODIFY_SELF",
+  LAST_ADMIN: "LAST_ADMIN",
+} as const;

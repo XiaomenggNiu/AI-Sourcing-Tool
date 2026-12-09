@@ -29,6 +29,19 @@ pnpm dev            # api on :3000, web on :5173
 - OpenAPI (generated from zod): `GET http://localhost:3000/api/v1/openapi.json`
 - Base components gallery: http://localhost:5173/dev/components
 
+## Sign-in
+
+Users sign in with their company Google account (§4.4). Only accounts an admin
+has added (and the `BOOTSTRAP_ADMIN_EMAIL` user, created as the first admin) can
+sign in. For local development without Google credentials, set
+`NODE_ENV=development` and `DEV_LOGIN=true` and pick a seeded user on the login page.
+
+| Role      | Can                                                          |
+| --------- | ------------------------------------------------------------ |
+| recruiter | Their own work                                               |
+| manager   | Everything a recruiter can, plus team-wide records/approvals |
+| admin     | Everything, plus Users (`/api/v1/users`) and Settings        |
+
 ## Quality gates (same as CI)
 
 ```bash
