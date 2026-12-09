@@ -7,7 +7,7 @@ function Shell() {
   return (
     <>
       <Nav />
-      <main className="tw-page">
+      <main className="antra-page">
         <Outlet />
       </main>
     </>

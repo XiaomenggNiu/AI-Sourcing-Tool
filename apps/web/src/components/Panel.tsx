@@ -13,18 +13,18 @@ export function Panel({ title, meta, actions, children, className }: PanelProps)
     typeof title === "string" ? `panel-${title.replace(/\W+/g, "-").toLowerCase()}` : undefined;
   return (
     <section
-      className={["tw-panel", className].filter(Boolean).join(" ")}
+      className={["antra-panel", className].filter(Boolean).join(" ")}
       aria-labelledby={headingId}
     >
       {(title || actions) && (
-        <header className="tw-panel__header">
+        <header className="antra-panel__header">
           <div>
             {title && (
-              <h2 id={headingId} className="tw-panel__title">
+              <h2 id={headingId} className="antra-panel__title">
                 {title}
               </h2>
             )}
-            {meta && <div className="tw-meta">{meta}</div>}
+            {meta && <div className="antra-meta">{meta}</div>}
           </div>
           {actions && <div>{actions}</div>}
         </header>

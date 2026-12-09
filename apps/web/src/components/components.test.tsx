@@ -9,7 +9,7 @@ describe("Button", () => {
   it("renders a real button, primary by default", () => {
     render(<Button>Go</Button>);
     const btn = screen.getByRole("button", { name: "Go" });
-    expect(btn).toHaveClass("tw-btn--primary");
+    expect(btn).toHaveClass("antra-btn--primary");
     expect(btn).toHaveAttribute("type", "button");
   });
 

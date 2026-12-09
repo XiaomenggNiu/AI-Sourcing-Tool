@@ -9,9 +9,9 @@
 html,
 body {
   margin: 0;
-  background: var(--tw-canvas);
-  color: var(--tw-ink);
-  font-family: var(--tw-font-sans);
+  background: var(--antra-canvas);
+  color: var(--antra-ink);
+  font-family: var(--antra-font-sans);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -24,52 +24,52 @@ h3 {
 }
 
 a {
-  color: var(--tw-ink);
+  color: var(--antra-ink);
 }
 
 :focus-visible {
-  outline: 1px solid var(--tw-teal);
+  outline: 1px solid var(--antra-teal);
   outline-offset: 1px;
 }
 
-.tw-label {
-  font-family: var(--tw-font-mono);
+.antra-label {
+  font-family: var(--antra-font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--tw-mid);
+  color: var(--antra-mid);
 }
 
-.tw-meta {
-  font-family: var(--tw-font-mono);
+.antra-meta {
+  font-family: var(--antra-font-mono);
   font-size: 12px;
-  color: var(--tw-mid);
+  color: var(--antra-mid);
 }
 
-.tw-mono {
-  font-family: var(--tw-font-mono);
+.antra-mono {
+  font-family: var(--antra-font-mono);
 }
 
-.tw-stat {
-  font-family: var(--tw-font-mono);
+.antra-stat {
+  font-family: var(--antra-font-mono);
   font-size: 32px;
   font-weight: 500;
-  color: var(--tw-red);
+  color: var(--antra-red);
 }
 
-.tw-page {
-  padding: var(--tw-space-8) var(--tw-space-10);
+.antra-page {
+  padding: var(--antra-space-8) var(--antra-space-10);
 }
 
-.tw-banner {
-  background: var(--tw-teal-quiet);
-  border: 1px solid var(--tw-teal);
-  border-radius: var(--tw-radius-control);
-  padding: var(--tw-space-3) var(--tw-space-4);
+.antra-banner {
+  background: var(--antra-teal-quiet);
+  border: 1px solid var(--antra-teal);
+  border-radius: var(--antra-radius-control);
+  padding: var(--antra-space-3) var(--antra-space-4);
 }
 
-.tw-skeleton {
-  background: var(--tw-card);
-  border-radius: var(--tw-radius-control);
+.antra-skeleton {
+  background: var(--antra-card);
+  border-radius: var(--antra-radius-control);
   min-height: 16px;
 }

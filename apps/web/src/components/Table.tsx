@@ -24,9 +24,9 @@ export function Table<T>({
   empty = "Nothing here yet.",
 }: TableProps<T>) {
   return (
-    <table className="tw-table">
+    <table className="antra-table">
       {caption && (
-        <caption className="tw-label" style={{ textAlign: "left" }}>
+        <caption className="antra-label" style={{ textAlign: "left" }}>
           {caption}
         </caption>
       )}
@@ -42,7 +42,7 @@ export function Table<T>({
       <tbody>
         {rows.length === 0 ? (
           <tr>
-            <td className="tw-table__empty" colSpan={columns.length}>
+            <td className="antra-table__empty" colSpan={columns.length}>
               {empty}
             </td>
           </tr>

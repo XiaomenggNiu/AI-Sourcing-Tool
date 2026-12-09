@@ -20,7 +20,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={["tw-btn", `tw-btn--${variant}`, className].filter(Boolean).join(" ")}
+      className={["antra-btn", `antra-btn--${variant}`, className].filter(Boolean).join(" ")}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}

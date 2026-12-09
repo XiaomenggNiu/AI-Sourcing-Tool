@@ -1,5 +1,5 @@
-import { defineTechwishChat } from "./TechwishChat";
+import { defineAntraChat } from "./AntraChat";
 
-export { TechwishChat, defineTechwishChat } from "./TechwishChat";
+export { AntraChat, defineAntraChat } from "./AntraChat";
 
-defineTechwishChat();
+defineAntraChat();

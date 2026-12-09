@@ -1,11 +1,11 @@
 /**
- * `<techwish-chat campaign="slug" lang="en">` — chatbot Web Component (§7.4).
+ * `<antra-chat campaign="slug" lang="en">` — chatbot Web Component (§7.4).
  * Phase 0 ships the element shell; the chat flow against `/api/v1/public/chat/*`
  * is implemented in Phase 8. Works in an iframe-free host page (shadow DOM
  * isolates styles in both directions).
  */
-export class TechwishChat extends HTMLElement {
-  static readonly tagName = "techwish-chat";
+export class AntraChat extends HTMLElement {
+  static readonly tagName = "antra-chat";
   static get observedAttributes() {
     return ["campaign", "lang", "api-base"];
   }
@@ -55,6 +55,6 @@ function escapeAttr(v: string): string {
   return v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
 
-export function defineTechwishChat(registry: CustomElementRegistry = customElements) {
-  if (!registry.get(TechwishChat.tagName)) registry.define(TechwishChat.tagName, TechwishChat);
+export function defineAntraChat(registry: CustomElementRegistry = customElements) {
+  if (!registry.get(AntraChat.tagName)) registry.define(AntraChat.tagName, AntraChat);
 }

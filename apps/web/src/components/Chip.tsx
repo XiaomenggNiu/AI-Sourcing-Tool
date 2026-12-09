@@ -13,18 +13,18 @@ export interface ChipProps {
 export function Chip({ children, selected, onToggle, onRemove, removeLabel }: ChipProps) {
   if (onToggle) {
     return (
-      <button type="button" className="tw-chip" aria-pressed={!!selected} onClick={onToggle}>
+      <button type="button" className="antra-chip" aria-pressed={!!selected} onClick={onToggle}>
         {children}
       </button>
     );
   }
   return (
-    <span className="tw-chip">
+    <span className="antra-chip">
       {children}
       {onRemove && (
         <button
           type="button"
-          className="tw-chip__remove"
+          className="antra-chip__remove"
           aria-label={removeLabel ?? `Remove ${typeof children === "string" ? children : "item"}`}
           onClick={onRemove}
         >

@@ -8,7 +8,7 @@ The spec is in [`docs/DEV_SPEC.md`](docs/DEV_SPEC.md). Work is built phase by ph
 | ----------------- | ------------------------------------------------------------------------- |
 | `apps/api`        | Fastify REST API (`/api/v1`), Prisma schema + migrations, LLM layer, jobs |
 | `apps/web`        | React recruiter app + public apply page, design tokens, base components   |
-| `apps/widget`     | `<techwish-chat>` Web Component (P2-ready)                                |
+| `apps/widget`     | `<antra-chat>` Web Component (P2-ready)                                   |
 | `packages/shared` | zod schemas and types shared by api and web                               |
 | `config/`         | `ats-field-map.json` (CSV export mapping, placeholder)                    |
 

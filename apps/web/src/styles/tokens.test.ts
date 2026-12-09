@@ -18,14 +18,14 @@ function cssFiles(dir: string): string[] {
 
 describe("design tokens (§8)", () => {
   it.each([
-    ["--tw-canvas", "#f6f6f0"],
-    ["--tw-card", "#efefe6"],
-    ["--tw-ink", "#111010"],
-    ["--tw-mid", "#6e6e64"],
-    ["--tw-red", "#c8252c"],
-    ["--tw-teal", "#49c9c3"],
-    ["--tw-hairline", "rgba(17, 16, 16, 0.14)"],
-    ["--tw-teal-quiet", "rgba(73, 201, 195, 0.16)"],
+    ["--antra-canvas", "#f6f6f0"],
+    ["--antra-card", "#efefe6"],
+    ["--antra-ink", "#111010"],
+    ["--antra-mid", "#6e6e64"],
+    ["--antra-red", "#c8252c"],
+    ["--antra-teal", "#49c9c3"],
+    ["--antra-hairline", "rgba(17, 16, 16, 0.14)"],
+    ["--antra-teal-quiet", "rgba(73, 201, 195, 0.16)"],
   ])("%s = %s", (name, value) => {
     expect(tokens).toMatch(new RegExp(`${name}:\\s*${value.replace(/[().]/g, "\\$&")};`, "i"));
   });
@@ -44,8 +44,8 @@ describe("design tokens (§8)", () => {
     for (const file of cssFiles(join(here, ".."))) {
       const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
       for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
-        if (/background(-color)?:\s*var\(--tw-red\)/.test(body ?? "")) {
-          expect(selector, file).toMatch(/\.tw-btn[^,]*:hover/);
+        if (/background(-color)?:\s*var\(--antra-red\)/.test(body ?? "")) {
+          expect(selector, file).toMatch(/\.antra-btn[^,]*:hover/);
         }
       }
     }

@@ -34,8 +34,8 @@ export function Tabs({ tabs, value, onChange, label }: TabsProps) {
   };
 
   return (
-    <div className="tw-tabs">
-      <div role="tablist" aria-label={label} className="tw-tabs__list">
+    <div className="antra-tabs">
+      <div role="tablist" aria-label={label} className="antra-tabs__list">
         {tabs.map((t, i) => {
           const selected = t.id === active?.id;
           return (
@@ -47,7 +47,7 @@ export function Tabs({ tabs, value, onChange, label }: TabsProps) {
               id={`${base}-tab-${t.id}`}
               role="tab"
               type="button"
-              className="tw-tabs__tab"
+              className="antra-tabs__tab"
               aria-selected={selected}
               aria-controls={`${base}-panel-${t.id}`}
               tabIndex={selected ? 0 : -1}
@@ -64,7 +64,7 @@ export function Tabs({ tabs, value, onChange, label }: TabsProps) {
           role="tabpanel"
           id={`${base}-panel-${active.id}`}
           aria-labelledby={`${base}-tab-${active.id}`}
-          className="tw-tabs__panel"
+          className="antra-tabs__panel"
           tabIndex={0}
         >
           {active.content}

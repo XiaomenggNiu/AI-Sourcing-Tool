@@ -18,12 +18,12 @@ export const NAV_ITEMS: NavItem[] = [
 
 export function Nav({ items = NAV_ITEMS }: { items?: NavItem[] }) {
   return (
-    <nav className="tw-nav" aria-label="Main">
-      <span className="tw-nav__brand">TechWish Sourcing</span>
+    <nav className="antra-nav" aria-label="Main">
+      <span className="antra-nav__brand">Antra Sourcing</span>
       {items.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === "/"} className="tw-nav__link">
+        <NavLink key={item.to} to={item.to} end={item.to === "/"} className="antra-nav__link">
           {item.label}
-          {item.tag && <span className="tw-nav__tag">{item.tag}</span>}
+          {item.tag && <span className="antra-nav__tag">{item.tag}</span>}
         </NavLink>
       ))}
     </nav>

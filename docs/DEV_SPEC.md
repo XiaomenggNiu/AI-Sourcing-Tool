@@ -468,7 +468,7 @@ Input: extracted text. Output: `{fullName?, email?, phone?, location?, workAuth?
 
 **Chat rules**
 
-1. First assistant message (fixed text, not LLM): "Hi, I'm TechWish's AI assistant. I can answer questions about the training, the process and applying. For fees and contracts, a recruiter will give you an exact answer." (Chinese version when `language = zh`.)
+1. First assistant message (fixed text, not LLM): "Hi, I'm Antra's AI assistant. I can answer questions about the training, the process and applying. For fees and contracts, a recruiter will give you an exact answer." (Chinese version when `language = zh`.)
 2. Questions are answered **only** from approved KB articles. If no article matches above a similarity threshold, or the LLM sets `escalate = true`, reply with the fixed escalation text ("A recruiter will answer that one directly. Leave your email or phone and we'll contact you within [time frame].") and create an `escalation` task.
 3. If `sensitiveTopic` is fees, contract, visa or placement: return the approved article's answer verbatim if one is marked `sensitive` for that topic; otherwise escalate. Never return LLM-written text for these topics.
 4. **Pre-screen is a scripted state machine, not LLM:** work authorization (F-1 OPT, STEM OPT, H-1B, Green card / Citizen, Other) → OPT/EAD end date (if OPT) → major → graduation date → willing to relocate (yes/no) → earliest start date → contact (email required, phone optional). Answers are quick-reply buttons where possible.
@@ -644,7 +644,7 @@ The UI design canvas is the visual reference. Screens, in nav order: **Today** (
 ### 7.4 Apply page + chatbot
 - Mobile-first (390 × 844 reference), works on desktop.
 - Header with brand and EN / 中文 toggle; program block with `[Program name]` from campaign/settings; chat area with assistant bubbles (card fill) and candidate bubbles (ink fill); quick-reply chips; resume upload tile; input + Send; privacy footer.
-- Also build the chat as a Web Component `<techwish-chat campaign="slug" lang="en">` in `apps/widget` reusing the same API (P2 readiness). It must work inside an iframe-free host page.
+- Also build the chat as a Web Component `<antra-chat campaign="slug" lang="en">` in `apps/widget` reusing the same API (P2 readiness). It must work inside an iframe-free host page.
 
 ### 7.6 Today (home)
 - Header: date, counts ("N must do · M suggested"), InMails left; button "Batch score profiles".
@@ -660,16 +660,16 @@ Loading (skeletons, no spinners over 300 ms without text), empty states with a s
 
 ---
 
-## 8. Design tokens (TechWish design system)
+## 8. Design tokens (Antra design system)
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--tw-canvas` | `#F6F6F0` | Page background (never pure white) |
-| `--tw-card` | `#EFEFE6` | Inset fills, message boxes, assistant bubbles |
-| `--tw-ink` | `#111010` | Text, primary buttons, candidate bubbles |
-| `--tw-mid` | `#6E6E64` | Labels, captions, meta |
-| `--tw-red` | `#C8252C` | Stat numerals and button hover only — never a fill or default button |
-| `--tw-teal` | `#49C9C3` | Secondary emphasis: active tab underline, ticks, info banners, focus border |
+| `--antra-canvas` | `#F6F6F0` | Page background (never pure white) |
+| `--antra-card` | `#EFEFE6` | Inset fills, message boxes, assistant bubbles |
+| `--antra-ink` | `#111010` | Text, primary buttons, candidate bubbles |
+| `--antra-mid` | `#6E6E64` | Labels, captions, meta |
+| `--antra-red` | `#C8252C` | Stat numerals and button hover only — never a fill or default button |
+| `--antra-teal` | `#49C9C3` | Secondary emphasis: active tab underline, ticks, info banners, focus border |
 | Hairline | `rgba(17,16,16,.14)` | 1 px borders and table rules |
 | Teal quiet | `rgba(73,201,195,.16)` | Info banner and selected-chip fill |
 

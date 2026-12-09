@@ -2,14 +2,14 @@ import { useState } from "react";
 import { Button, Chip, Field, Panel, Table, Tabs } from "../components";
 
 const TOKENS = [
-  ["--tw-canvas", "#F6F6F0", "Page background"],
-  ["--tw-card", "#EFEFE6", "Inset fills, assistant bubbles"],
-  ["--tw-ink", "#111010", "Text, primary buttons"],
-  ["--tw-mid", "#6E6E64", "Labels, meta"],
-  ["--tw-red", "#C8252C", "Stat numerals, hover only"],
-  ["--tw-teal", "#49C9C3", "Tabs, ticks, focus"],
-  ["--tw-hairline", "rgba(17,16,16,.14)", "Borders"],
-  ["--tw-teal-quiet", "rgba(73,201,195,.16)", "Info banner, selected chip"],
+  ["--antra-canvas", "#F6F6F0", "Page background"],
+  ["--antra-card", "#EFEFE6", "Inset fills, assistant bubbles"],
+  ["--antra-ink", "#111010", "Text, primary buttons"],
+  ["--antra-mid", "#6E6E64", "Labels, meta"],
+  ["--antra-red", "#C8252C", "Stat numerals, hover only"],
+  ["--antra-teal", "#49C9C3", "Tabs, ticks, focus"],
+  ["--antra-hairline", "rgba(17,16,16,.14)", "Borders"],
+  ["--antra-teal-quiet", "rgba(73,201,195,.16)", "Info banner, selected chip"],
 ] as const;
 
 interface SliceRow {
@@ -34,9 +34,9 @@ export function ComponentGallery() {
   return (
     <div style={{ display: "grid", gap: 24 }}>
       <header>
-        <div className="tw-label">Design system</div>
+        <div className="antra-label">Design system</div>
         <h1>Base components</h1>
-        <div className="tw-meta">TechWish tokens · docs/DEV_SPEC.md §8</div>
+        <div className="antra-meta">Antra tokens · docs/DEV_SPEC.md §8</div>
       </header>
 
       <Panel title="Tokens" meta="CSS variables in src/styles/tokens.css">
@@ -55,15 +55,15 @@ export function ComponentGallery() {
                   width: 32,
                   height: 32,
                   borderRadius: 4,
-                  border: "1px solid var(--tw-hairline)",
+                  border: "1px solid var(--antra-hairline)",
                   background: `var(${name})`,
                 }}
               />
               <div>
-                <div className="tw-mono" style={{ fontSize: 12 }}>
+                <div className="antra-mono" style={{ fontSize: 12 }}>
                   {name}
                 </div>
-                <div className="tw-meta">
+                <div className="antra-meta">
                   {value} · {use}
                 </div>
               </div>
@@ -86,8 +86,8 @@ export function ComponentGallery() {
           </Button>
           <Button variant="outline">Copy</Button>
           <Button disabled>Disabled</Button>
-          <span className="tw-stat">25%</span>
-          <span className="tw-label">Reply rate this week</span>
+          <span className="antra-stat">25%</span>
+          <span className="antra-label">Reply rate this week</span>
         </div>
       </Panel>
 
@@ -114,7 +114,7 @@ export function ComponentGallery() {
               id: "recruiter_lite",
               label: "Recruiter Lite",
               content: (
-                <code className="tw-mono">
+                <code className="antra-mono">
                   ("Java" OR "J2EE") AND ("Spring Boot" OR "SpringBoot")
                 </code>
               ),
@@ -123,21 +123,21 @@ export function ComponentGallery() {
               id: "linkedin",
               label: "LinkedIn",
               content: (
-                <code className="tw-mono">("Java" OR "J2EE") NOT (recruiter OR intern)</code>
+                <code className="antra-mono">("Java" OR "J2EE") NOT (recruiter OR intern)</code>
               ),
             },
             {
               id: "google_xray",
               label: "Google X-ray",
               content: (
-                <code className="tw-mono">site:linkedin.com/in "spring boot" -recruiter</code>
+                <code className="antra-mono">site:linkedin.com/in "spring boot" -recruiter</code>
               ),
             },
             {
               id: "github",
               label: "GitHub",
               content: (
-                <code className="tw-mono">language:Java location:Dallas followers:&gt;10</code>
+                <code className="antra-mono">language:Java location:Dallas followers:&gt;10</code>
               ),
             },
           ]}
@@ -174,7 +174,7 @@ export function ComponentGallery() {
             {
               key: "reply",
               header: "Reply rate",
-              render: (r) => <span className="tw-mono">{r.replyRate}</span>,
+              render: (r) => <span className="antra-mono">{r.replyRate}</span>,
             },
           ]}
           rows={ROWS}
@@ -182,7 +182,7 @@ export function ComponentGallery() {
         />
       </Panel>
 
-      <div className="tw-banner" role="status">
+      <div className="antra-banner" role="status">
         Info banner: this candidate is protected by another recruiter until Jan 8.
       </div>
     </div>

@@ -28,7 +28,7 @@ export function Field(props: FieldProps) {
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   const common = {
     id,
-    className: "tw-field__control",
+    className: "antra-field__control",
     "aria-describedby": describedBy,
     "aria-invalid": error ? true : undefined,
   };
@@ -50,18 +50,18 @@ export function Field(props: FieldProps) {
   }
 
   return (
-    <div className="tw-field">
-      <label htmlFor={id} className="tw-label">
+    <div className="antra-field">
+      <label htmlFor={id} className="antra-label">
         {label}
       </label>
       {control}
       {hint && (
-        <span id={hintId} className="tw-field__hint">
+        <span id={hintId} className="antra-field__hint">
           {hint}
         </span>
       )}
       {error && (
-        <span id={errorId} className="tw-field__error" role="alert">
+        <span id={errorId} className="antra-field__error" role="alert">
           {error}
         </span>
       )}
