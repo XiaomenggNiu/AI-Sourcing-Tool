@@ -1,0 +1,13 @@
+{
+  "_comment": "TODO(open-item-4): placeholder until the ATS candidate field list arrives. Order defines CSV column order.",
+  "columns": [
+    { "header": "external_id", "field": "externalId" },
+    { "header": "full_name", "field": "fullName" },
+    { "header": "email", "field": "email" },
+    { "header": "phone", "field": "phone" },
+    { "header": "linkedin_url", "field": "linkedinUrl" },
+    { "header": "location", "field": "location" },
+    { "header": "source", "field": "source" },
+    { "header": "created_at", "field": "createdAt" }
+  ]
+}

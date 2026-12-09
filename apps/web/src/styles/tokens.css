@@ -1,0 +1,29 @@
+/* TechWish design tokens — docs/DEV_SPEC.md §8. No shadows, no gradients. */
+:root {
+  --tw-canvas: #f6f6f0; /* page background (never pure white) */
+  --tw-card: #efefe6; /* inset fills, message boxes, assistant bubbles */
+  --tw-ink: #111010; /* text, primary buttons, candidate bubbles */
+  --tw-mid: #6e6e64; /* labels, captions, meta */
+  --tw-red: #c8252c; /* stat numerals and button hover only */
+  --tw-teal: #49c9c3; /* active tab underline, ticks, info banners, focus border */
+  --tw-hairline: rgba(17, 16, 16, 0.14);
+  --tw-teal-quiet: rgba(73, 201, 195, 0.16);
+
+  --tw-font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --tw-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --tw-radius-panel: 6px;
+  --tw-radius-control: 4px;
+  --tw-radius-chip: 2px;
+
+  /* Spacing in multiples of 4 */
+  --tw-space-1: 4px;
+  --tw-space-2: 8px;
+  --tw-space-3: 12px;
+  --tw-space-4: 16px;
+  --tw-space-6: 24px;
+  --tw-space-8: 32px;
+  --tw-space-10: 40px;
+
+  --tw-touch: 44px; /* minimum touch target */
+}

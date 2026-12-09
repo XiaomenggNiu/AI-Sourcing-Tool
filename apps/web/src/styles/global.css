@@ -1,0 +1,75 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--tw-canvas);
+  color: var(--tw-ink);
+  font-family: var(--tw-font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+a {
+  color: var(--tw-ink);
+}
+
+:focus-visible {
+  outline: 1px solid var(--tw-teal);
+  outline-offset: 1px;
+}
+
+.tw-label {
+  font-family: var(--tw-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tw-mid);
+}
+
+.tw-meta {
+  font-family: var(--tw-font-mono);
+  font-size: 12px;
+  color: var(--tw-mid);
+}
+
+.tw-mono {
+  font-family: var(--tw-font-mono);
+}
+
+.tw-stat {
+  font-family: var(--tw-font-mono);
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--tw-red);
+}
+
+.tw-page {
+  padding: var(--tw-space-8) var(--tw-space-10);
+}
+
+.tw-banner {
+  background: var(--tw-teal-quiet);
+  border: 1px solid var(--tw-teal);
+  border-radius: var(--tw-radius-control);
+  padding: var(--tw-space-3) var(--tw-space-4);
+}
+
+.tw-skeleton {
+  background: var(--tw-card);
+  border-radius: var(--tw-radius-control);
+  min-height: 16px;
+}

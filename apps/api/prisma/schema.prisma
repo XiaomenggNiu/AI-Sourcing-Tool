@@ -1,0 +1,593 @@
+// Data model — docs/DEV_SPEC.md §5 (field names are normative) + §9 Event.
+// Ask before changing models or field names (CLAUDE.md).
+// Conventions: UUID ids; timestamps stored in UTC (timestamptz).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- enums
+
+enum Role {
+  recruiter
+  manager
+  admin
+}
+
+enum PlanMode {
+  campus
+  experienced
+}
+
+enum PlanStatus {
+  active
+  archived
+}
+
+enum SliceTier {
+  hot
+  medium
+  cold
+  unrated
+}
+
+enum SliceStatus {
+  unassigned
+  active
+  exhausted
+}
+
+enum AssignmentMethod {
+  random
+  stratified
+  manual
+}
+
+enum SearchChannel {
+  recruiter_lite
+  linkedin
+  google_xray
+  github
+}
+
+enum CandidateSource {
+  outreach
+  apply_page
+  referral
+  resume_inbox
+  batch
+  dice
+  wechat
+  xiaohongshu
+  // Prisma identifiers cannot start with a digit; stored as "1point3acres" (P1).
+  onepoint3acres @map("1point3acres")
+}
+
+enum MatchLevel {
+  high
+  medium
+  low
+}
+
+enum ContactChannel {
+  inmail
+  connection_request
+  email
+}
+
+enum OutreachStatus {
+  contacted
+  replied
+  interested
+  call_booked
+  not_a_fit
+  no_response
+}
+
+enum ApprovalStatus {
+  draft
+  approved
+  retired
+}
+
+enum CampaignChannel {
+  handshake
+  indeed_followup
+  community
+  referral
+  other
+}
+
+enum Language {
+  en
+  zh
+}
+
+enum ChatRole {
+  user
+  assistant
+}
+
+enum ApplicationStatus {
+  new
+  contacted
+  closed
+}
+
+enum BatchStatus {
+  running
+  done
+  partial
+}
+
+enum BatchDecision {
+  pending
+  added
+  discarded
+}
+
+enum DailyListGroup {
+  must_do
+  suggested
+}
+
+enum DailyListReason {
+  follow_up_due
+  new_application
+  new_referral
+  inbox_resume
+  batch
+  reengage
+  protection_expired
+}
+
+enum DailyListStatus {
+  open
+  done
+  skipped
+}
+
+enum InboxStatus {
+  parsed
+  needs_review
+  ignored
+}
+
+enum TaskType {
+  follow_up
+  escalation
+  new_application
+  inbox_review
+}
+
+// ---------------------------------------------------------------- models
+
+model User {
+  id                 String    @id @default(uuid()) @db.Uuid
+  email              String    @unique // company domain, lowercased
+  name               String
+  role               Role
+  ssoSubject         String?   @unique // Google `sub`
+  lastLoginAt        DateTime? @db.Timestamptz(3)
+  hasLiteSeat        Boolean   @default(false)
+  inmailMonthlyQuota Int       @default(30)
+  active             Boolean   @default(true)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(3)
+
+  searchPlans         SearchPlan[]
+  sliceAssignments    SliceAssignment[]
+  liteSavedSearchSets Slice[]            @relation("LiteSavedSearchSetBy")
+  matchScores         MatchScore[]
+  outreachRecords     OutreachRecord[]
+  templatesCreated    MessageTemplate[]  @relation("TemplateCreatedBy")
+  templatesApproved   MessageTemplate[]  @relation("TemplateApprovedBy")
+  kbCreated           KbArticle[]        @relation("KbCreatedBy")
+  kbApproved          KbArticle[]        @relation("KbApprovedBy")
+  applications        Application[]
+  batchScores         BatchScore[]
+  dailyListItems      DailyListItem[]
+  tasks               Task[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  events              Event[]
+}
+
+model SearchPlan {
+  id         String     @id @default(uuid()) @db.Uuid
+  ownerId    String     @db.Uuid
+  owner      User       @relation(fields: [ownerId], references: [id])
+  mode       PlanMode
+  jdText     String
+  name       String // generated, never typed (§6.1)
+  location   String?
+  experience String?
+  majors     String?
+  gradYears  String?
+  workAuth   String?
+  status     PlanStatus @default(active)
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+
+  termLibrary     TermLibrary?
+  slices          Slice[]
+  searchStrings   SearchString[]
+  matchScores     MatchScore[]
+  outreachRecords OutreachRecord[]
+  campaigns       Campaign[]
+  batchScores     BatchScore[]
+
+  @@index([ownerId, status])
+}
+
+model TermLibrary {
+  id     String     @id @default(uuid()) @db.Uuid
+  planId String     @unique @db.Uuid
+  plan   SearchPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  terms  Json // shape: §6.6.1 `terms`
+}
+
+model SharedTerm {
+  id         String   @id @default(uuid()) @db.Uuid
+  stackKey   String // e.g. "java"
+  category   String
+  term       String
+  synonyms   String[]
+  usageCount Int      @default(0)
+
+  @@unique([stackKey, category, term])
+}
+
+model Slice {
+  id                   String      @id @default(uuid()) @db.Uuid
+  planId               String      @db.Uuid
+  plan                 SearchPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  label                String
+  dimensions           Json // {location?, titleGroup?, companyGroup?, seniority?}
+  tier                 SliceTier   @default(unrated)
+  status               SliceStatus @default(unassigned)
+  savedSearchName      String // generated (§6.11)
+  liteSavedSearchSetAt DateTime?   @db.Timestamptz(3)
+  liteSavedSearchSetBy String?     @db.Uuid
+  liteSavedSearchUser  User?       @relation("LiteSavedSearchSetBy", fields: [liteSavedSearchSetBy], references: [id])
+  liteCleanupDueAt     DateTime?   @db.Timestamptz(3)
+  liteCleanupDoneAt    DateTime?   @db.Timestamptz(3)
+  createdAt            DateTime    @default(now()) @db.Timestamptz(3)
+
+  assignments     SliceAssignment[]
+  searchStrings   SearchString[]
+  outreachRecords OutreachRecord[]
+
+  @@index([planId])
+}
+
+model SliceAssignment {
+  id           String           @id @default(uuid()) @db.Uuid
+  sliceId      String           @db.Uuid
+  slice        Slice            @relation(fields: [sliceId], references: [id], onDelete: Cascade)
+  recruiterId  String           @db.Uuid
+  recruiter    User             @relation(fields: [recruiterId], references: [id])
+  round        Int
+  method       AssignmentMethod
+  manualReason String?
+  assignedAt   DateTime         @default(now()) @db.Timestamptz(3)
+  endedAt      DateTime?        @db.Timestamptz(3)
+
+  @@index([recruiterId, endedAt])
+  @@index([sliceId])
+}
+
+model SearchString {
+  id        String        @id @default(uuid()) @db.Uuid
+  planId    String        @db.Uuid
+  plan      SearchPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  sliceId   String?       @db.Uuid
+  slice     Slice?        @relation(fields: [sliceId], references: [id], onDelete: SetNull)
+  channel   SearchChannel
+  query     String
+  filters   Json?
+  wordCount Int
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  outreachRecords OutreachRecord[]
+
+  @@index([planId, channel])
+}
+
+model Candidate {
+  id             String          @id @default(uuid()) @db.Uuid
+  fullName       String?
+  linkedinUrl    String?         @unique // normalized (§6.3.1)
+  email          String?         @unique // lowercased, trimmed
+  phone          String?
+  wechatId       String?         @unique // P1
+  headline       String?
+  location       String?
+  source         CandidateSource
+  rawProfileText String?
+  parsed         Json?
+  externalId     String? // ATS id (P2-3)
+  lastActivityAt DateTime        @default(now()) @db.Timestamptz(3)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  anonymizedAt   DateTime?       @db.Timestamptz(3)
+
+  matchScores     MatchScore[]
+  outreachRecords OutreachRecord[]
+  chatSessions    ChatSession[]
+  applications    Application[]
+  batchItems      BatchScoreItem[]
+  dailyListItems  DailyListItem[]
+  inboxMessages   InboxMessage[]
+  tasks           Task[]
+
+  @@index([source, createdAt])
+  @@index([lastActivityAt])
+}
+
+model MatchScore {
+  id               String         @id @default(uuid()) @db.Uuid
+  candidateId      String         @db.Uuid
+  candidate        Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  planId           String         @db.Uuid
+  plan             SearchPlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  level            MatchLevel
+  criteria         Json
+  suggestedChannel ContactChannel
+  createdBy        String         @db.Uuid
+  creator          User           @relation(fields: [createdBy], references: [id])
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([candidateId])
+}
+
+model OutreachRecord {
+  id              String         @id @default(uuid()) @db.Uuid
+  candidateId     String         @db.Uuid
+  candidate       Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  recruiterId     String         @db.Uuid
+  recruiter       User           @relation(fields: [recruiterId], references: [id])
+  planId          String         @db.Uuid
+  plan            SearchPlan     @relation(fields: [planId], references: [id])
+  sliceId         String?        @db.Uuid
+  slice           Slice?         @relation(fields: [sliceId], references: [id], onDelete: SetNull)
+  searchStringId  String?        @db.Uuid
+  searchString    SearchString?  @relation(fields: [searchStringId], references: [id], onDelete: SetNull)
+  channel         ContactChannel
+  status          OutreachStatus @default(contacted)
+  matchLevel      MatchLevel?
+  messageText     String
+  contactedAt     DateTime       @db.Timestamptz(3)
+  followUpStep    Int            @default(0) // 0..2
+  nextFollowUpAt  DateTime?      @db.Timestamptz(3)
+  protectionUntil DateTime       @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
+
+  tasks Task[]
+
+  @@index([candidateId])
+  @@index([recruiterId, nextFollowUpAt])
+}
+
+model MessageTemplate {
+  id         String         @id @default(uuid()) @db.Uuid
+  name       String
+  category   String
+  guidance   String // text the LLM must follow
+  status     ApprovalStatus @default(draft)
+  createdBy  String         @db.Uuid
+  creator    User           @relation("TemplateCreatedBy", fields: [createdBy], references: [id])
+  approvedBy String?        @db.Uuid
+  approver   User?          @relation("TemplateApprovedBy", fields: [approvedBy], references: [id])
+  approvedAt DateTime?      @db.Timestamptz(3)
+  version    Int            @default(1)
+}
+
+model KbArticle {
+  id         String         @id @default(uuid()) @db.Uuid
+  question   String
+  answer     String
+  category   String
+  sensitive  Boolean        @default(false)
+  status     ApprovalStatus @default(draft)
+  createdBy  String         @db.Uuid
+  creator    User           @relation("KbCreatedBy", fields: [createdBy], references: [id])
+  approvedBy String?        @db.Uuid
+  approver   User?          @relation("KbApprovedBy", fields: [approvedBy], references: [id])
+  approvedAt DateTime?      @db.Timestamptz(3)
+  version    Int            @default(1)
+
+  @@index([status, category])
+}
+
+model Campaign {
+  id            String          @id @default(uuid()) @db.Uuid
+  slug          String          @unique
+  channel       CampaignChannel
+  label         String
+  planId        String?         @db.Uuid
+  plan          SearchPlan?     @relation(fields: [planId], references: [id], onDelete: SetNull)
+  recruiterPool String[] // user ids
+  active        Boolean         @default(true)
+
+  chatSessions ChatSession[]
+  applications Application[]
+}
+
+model ChatSession {
+  id          String     @id @default(uuid()) @db.Uuid
+  campaignId  String?    @db.Uuid
+  campaign    Campaign?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  utm         Json
+  language    Language   @default(en)
+  candidateId String?    @db.Uuid
+  candidate   Candidate? @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  startedAt   DateTime   @default(now()) @db.Timestamptz(3)
+
+  messages     ChatMessage[]
+  applications Application[]
+}
+
+model ChatMessage {
+  id           String      @id @default(uuid()) @db.Uuid
+  sessionId    String      @db.Uuid
+  session      ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role         ChatRole
+  content      String
+  kbArticleIds String[]
+  escalated    Boolean     @default(false)
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([sessionId, createdAt])
+}
+
+model Application {
+  id                  String            @id @default(uuid()) @db.Uuid
+  candidateId         String            @db.Uuid
+  candidate           Candidate         @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  sessionId           String?           @db.Uuid
+  session             ChatSession?      @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  campaignId          String?           @db.Uuid
+  campaign            Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  prescreen           Json
+  resumeFileKey       String?
+  assignedRecruiterId String            @db.Uuid
+  assignedRecruiter   User              @relation(fields: [assignedRecruiterId], references: [id])
+  status              ApplicationStatus @default(new)
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+
+  tasks Task[]
+
+  @@index([assignedRecruiterId, status])
+}
+
+model BatchScore {
+  id          String      @id @default(uuid()) @db.Uuid
+  recruiterId String      @db.Uuid
+  recruiter   User        @relation(fields: [recruiterId], references: [id])
+  planId      String      @db.Uuid
+  plan        SearchPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  status      BatchStatus @default(running)
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+
+  items BatchScoreItem[]
+}
+
+model BatchScoreItem {
+  id           String        @id @default(uuid()) @db.Uuid
+  batchId      String        @db.Uuid
+  batch        BatchScore    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  index        Int
+  rawText      String
+  candidateId  String?       @db.Uuid
+  candidate    Candidate?    @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  linkedinUrl  String?
+  matchLevel   MatchLevel?
+  criteria     Json?
+  duplicate    Json?
+  draftMessage String?
+  decision     BatchDecision @default(pending)
+  error        String?
+
+  @@unique([batchId, index])
+}
+
+model DailyListItem {
+  id               String          @id @default(uuid()) @db.Uuid
+  recruiterId      String          @db.Uuid
+  recruiter        User            @relation(fields: [recruiterId], references: [id])
+  candidateId      String          @db.Uuid
+  candidate        Candidate       @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  listDate         DateTime        @db.Date // date in APP_TIMEZONE
+  group            DailyListGroup
+  reason           DailyListReason
+  matchLevel       MatchLevel?
+  suggestedChannel ContactChannel?
+  draftMessage     String?
+  sourceLabel      String
+  status           DailyListStatus @default(open)
+  carriedOverDays  Int             @default(0)
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@unique([candidateId, listDate]) // one recruiter per candidate per day
+  @@index([recruiterId, listDate])
+}
+
+model InboxMessage {
+  id             String      @id @default(uuid()) @db.Uuid
+  gmailMessageId String      @unique
+  receivedAt     DateTime    @db.Timestamptz(3)
+  fromAddress    String
+  subject        String
+  status         InboxStatus
+  candidateId    String?     @db.Uuid
+  candidate      Candidate?  @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  attachmentKeys String[]
+  error          String?
+  processedAt    DateTime    @default(now()) @db.Timestamptz(3)
+}
+
+model Task {
+  id            String          @id @default(uuid()) @db.Uuid
+  type          TaskType
+  ownerId       String          @db.Uuid
+  owner         User            @relation(fields: [ownerId], references: [id])
+  candidateId   String?         @db.Uuid
+  candidate     Candidate?      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  outreachId    String?         @db.Uuid
+  outreach      OutreachRecord? @relation(fields: [outreachId], references: [id], onDelete: Cascade)
+  applicationId String?         @db.Uuid
+  application   Application?    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  dueAt         DateTime        @db.Timestamptz(3)
+  doneAt        DateTime?       @db.Timestamptz(3)
+  note          String?
+
+  @@index([ownerId, doneAt, dueAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  payload   Json
+  readAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String
+  meta      Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entity, entityId])
+  @@index([action, createdAt])
+}
+
+model Setting {
+  key   String @id
+  value Json // all configurable numbers in §10
+}
+
+// §9 analytics events for pilot metrics.
+model Event {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  props     Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([name, createdAt])
+}
